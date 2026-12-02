@@ -260,6 +260,18 @@ public class FormEditProgram extends javax.swing.JDialog {
 
         // 3. Update objek & simpan ke MySQL via ProgramDAO
         if (programTarget != null) {
+            int jumlahTerdaftar = 0;
+            for (Model.Peserta p : DataStore.daftarPeserta) {
+                if (programTarget.getIdProgram() != null && programTarget.getIdProgram().equals(p.getProgram())) {
+                    jumlahTerdaftar++;
+                }
+            }
+            if (kuotaBaru < jumlahTerdaftar) {
+                JOptionPane.showMessageDialog(this,
+                    "Kuota tidak boleh lebih kecil dari jumlah peserta yang sudah terdaftar (" + jumlahTerdaftar + " peserta)!",
+                    "Kuota Tidak Valid", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
             programTarget.setNamaProgram(txtNamaProgram.getText().trim());
             programTarget.setBidangUsaha(txtBidangUsaha.getText().trim());
             programTarget.setBiaya(biayaBaru);

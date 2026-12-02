@@ -57,6 +57,7 @@ public class Soal {
     public String getKunciJawaban() { return kunciJawaban; }
     public int getPoin() { return poin; }
 
+    public void setIdSoal(String idSoal) { this.idSoal = idSoal; }
     public void setPertanyaan(String pertanyaan) { this.pertanyaan = pertanyaan; }
     public void setKunciJawaban(String kunciJawaban) { this.kunciJawaban = kunciJawaban; }
     public void setPoin(int poin) { this.poin = poin; }

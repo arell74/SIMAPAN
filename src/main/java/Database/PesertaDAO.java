@@ -17,8 +17,6 @@ import java.util.ArrayList;
  */
 public class PesertaDAO {
 
-    // Urutan parameter 1..14 sama untuk INSERT dan UPDATE (id_peserta ke-14),
-    // INSERT menambah username sebagai parameter ke-15.
     private static final String SQL_INSERT =
             "INSERT INTO peserta (nik, tanggal_lahir, jenis_kelamin, no_hp, agama, alamat, "
             + "id_program, id_instruktur, level_bahasa, status_pembayaran, kelas, status_seleksi, "
@@ -97,21 +95,31 @@ public class PesertaDAO {
         return ubah(p, true);
     }
 
-    /** Dipakai juga untuk memperbarui status seleksi / keberangkatan / kelas. Username tidak diubah. */
     public static boolean ubah(Peserta p, boolean tampilkanError) {
-        String sqlPengguna = "UPDATE pengguna SET password = ?, nama_lengkap = ? "
-                + "WHERE username = (SELECT username FROM peserta WHERE id_peserta = ?)";
+        String sqlCariUsername = "SELECT username FROM peserta WHERE id_peserta = ?";
+        String sqlPengguna = "UPDATE pengguna SET username = ?, password = ?, nama_lengkap = ? WHERE username = ?";
         try (Connection c = Koneksi.getConnection()) {
             c.setAutoCommit(false);
-            try (PreparedStatement p1 = c.prepareStatement(sqlPengguna);
-                 PreparedStatement p2 = c.prepareStatement(SQL_UPDATE)) {
-                p1.setString(1, p.getPassword());
-                p1.setString(2, p.getNamaLengkap());
-                p1.setString(3, p.getIdPeserta());
-                p1.executeUpdate();
-
-                isiParameter(p2, p);
-                p2.executeUpdate();
+            try {
+                String usernameLama = p.getUsername();
+                try (PreparedStatement pCari = c.prepareStatement(sqlCariUsername)) {
+                    pCari.setString(1, p.getIdPeserta());
+                    try (ResultSet rs = pCari.executeQuery()) {
+                        if (rs.next()) {
+                            usernameLama = rs.getString("username");
+                        }
+                    }
+                }
+                try (PreparedStatement p1 = c.prepareStatement(sqlPengguna);
+                     PreparedStatement p2 = c.prepareStatement(SQL_UPDATE)) {
+                    p1.setString(1, p.getUsername());
+                    p1.setString(2, p.getPassword());
+                    p1.setString(3, p.getNamaLengkap());
+                    p1.setString(4, usernameLama);
+                    p1.executeUpdate();
+                    isiParameter(p2, p);
+                    p2.executeUpdate();
+                }
                 c.commit();
                 return true;
             } catch (SQLException e) {
@@ -123,8 +131,6 @@ public class PesertaDAO {
             return false;
         }
     }
-
-    /** Menghapus baris pengguna; peserta, seleksi, dan dokumen ikut terhapus (ON DELETE CASCADE). */
     public static boolean hapus(String idPeserta) {
         String sql = "DELETE FROM pengguna WHERE username = "
                 + "(SELECT username FROM peserta WHERE id_peserta = ?)";

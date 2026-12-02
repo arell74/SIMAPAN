@@ -86,6 +86,100 @@ CREATE TABLE IF NOT EXISTS dokumen (
     REFERENCES peserta(id_peserta) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS catatan_evaluasi (
+  id_catatan    VARCHAR(10) NOT NULL PRIMARY KEY,
+  id_peserta    VARCHAR(10) NOT NULL,
+  id_instruktur VARCHAR(10) NOT NULL,
+  tanggal       VARCHAR(20),
+  isi_catatan   TEXT,
+  CONSTRAINT fk_catatan_peserta FOREIGN KEY (id_peserta)
+    REFERENCES peserta(id_peserta) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_catatan_instruktur FOREIGN KEY (id_instruktur)
+    REFERENCES instruktur(id_instruktur) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS jadwal (
+  id_jadwal     VARCHAR(20)  NOT NULL PRIMARY KEY,
+  id_instruktur VARCHAR(10)  NOT NULL,
+  hari          VARCHAR(20)  NOT NULL,
+  jam_mulai     VARCHAR(10)  NOT NULL,
+  nama_materi   VARCHAR(100) NOT NULL,
+  nama_kelas    VARCHAR(50)  NOT NULL,
+  durasi        INT          NOT NULL DEFAULT 60,
+  status_jadwal VARCHAR(30)  NOT NULL DEFAULT 'Belum Mulai',
+  CONSTRAINT fk_jadwal_instruktur FOREIGN KEY (id_instruktur)
+    REFERENCES instruktur(id_instruktur) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS materi (
+  id_materi           VARCHAR(10)  NOT NULL PRIMARY KEY,
+  id_instruktur       VARCHAR(10)  NOT NULL,
+  judul               VARCHAR(150) NOT NULL,
+  kelas_target        VARCHAR(50)  NOT NULL,
+  tipe                VARCHAR(20)  NOT NULL,
+  isi_teks            TEXT,
+  nama_file_asli      VARCHAR(255),
+  nama_file_tersimpan VARCHAR(255),
+  tanggal_upload      VARCHAR(20),
+  CONSTRAINT fk_materi_instruktur FOREIGN KEY (id_instruktur)
+    REFERENCES instruktur(id_instruktur) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS kuis (
+  id_kuis           VARCHAR(10)  NOT NULL PRIMARY KEY,
+  id_instruktur     VARCHAR(10)  NOT NULL,
+  judul_kuis        VARCHAR(150) NOT NULL,
+  kelas_target      VARCHAR(50)  NOT NULL,
+  deskripsi         TEXT,
+  batas_waktu_menit INT          NOT NULL DEFAULT 30,
+  tanggal_dibuat    VARCHAR(20),
+  CONSTRAINT fk_kuis_instruktur FOREIGN KEY (id_instruktur)
+    REFERENCES instruktur(id_instruktur) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS soal (
+  id_soal       VARCHAR(10) NOT NULL PRIMARY KEY,
+  id_kuis       VARCHAR(10) NOT NULL,
+  urutan        INT         NOT NULL DEFAULT 1,
+  tipe_soal     VARCHAR(30) NOT NULL,
+  pertanyaan    TEXT        NOT NULL,
+  pilihan_a     TEXT,
+  pilihan_b     TEXT,
+  pilihan_c     TEXT,
+  pilihan_d     TEXT,
+  kunci_jawaban TEXT,
+  poin          INT         NOT NULL DEFAULT 10,
+  CONSTRAINT fk_soal_kuis FOREIGN KEY (id_kuis)
+    REFERENCES kuis(id_kuis) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS hasil_kuis (
+  id_hasil           VARCHAR(10)  NOT NULL PRIMARY KEY,
+  id_kuis            VARCHAR(10)  NOT NULL,
+  judul_kuis         VARCHAR(150) NOT NULL,
+  id_peserta         VARCHAR(10)  NOT NULL,
+  tanggal_pengerjaan VARCHAR(30),
+  catatan_instruktur TEXT,
+  CONSTRAINT fk_hasil_peserta FOREIGN KEY (id_peserta)
+    REFERENCES peserta(id_peserta) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS jawaban_soal (
+  id_hasil       VARCHAR(10) NOT NULL,
+  id_soal        VARCHAR(10) NOT NULL,
+  urutan         INT         NOT NULL DEFAULT 1,
+  tipe_soal      VARCHAR(30) NOT NULL,
+  pertanyaan     TEXT        NOT NULL,
+  jawaban_siswa  TEXT,
+  kunci_jawaban  TEXT,
+  poin_maksimal  INT         NOT NULL DEFAULT 0,
+  poin_diperoleh INT         NOT NULL DEFAULT 0,
+  sudah_dinilai  BOOLEAN     NOT NULL DEFAULT FALSE,
+  PRIMARY KEY (id_hasil, id_soal),
+  CONSTRAINT fk_jawaban_hasil FOREIGN KEY (id_hasil)
+    REFERENCES hasil_kuis(id_hasil) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
 -- ================= DATA AWAL (disalin dari DataStore lama) =================
 -- Catatan:
 --  * Password instruktur = ID instruktur, karena Instruktur.java memanggil super(username, idInstruktur, ...).

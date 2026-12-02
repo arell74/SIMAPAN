@@ -114,6 +114,21 @@ public class PenggunaDAO {
         }
     }
 
+    public static boolean ubahPengguna(String usernameLama, Pengguna p) {
+        String sql = "UPDATE pengguna SET username = ?, password = ?, nama_lengkap = ? WHERE username = ?";
+        try (Connection c = Koneksi.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, p.getUsername());
+            ps.setString(2, p.getPassword());
+            ps.setString(3, p.getNamaLengkap());
+            ps.setString(4, usernameLama);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            Koneksi.tampilkanError(e);
+            return false;
+        }
+    }
+
     /** Gagal (dengan pesan) bila instruktur masih membimbing peserta. */
     public static boolean hapusInstruktur(String idInstruktur) {
         String sql = "DELETE FROM pengguna WHERE username = "

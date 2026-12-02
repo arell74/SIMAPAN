@@ -633,7 +633,7 @@ public class PanelInputKuis extends javax.swing.JPanel {
         int nomorSoal = cariNomorSoalTertinggi();
         for (Soal s : soalSementara) {
             nomorSoal++;
-            s.setPertanyaan("SOAL" + String.format("%03d", nomorSoal));
+            s.setIdSoal("SOAL" + String.format("%03d", nomorSoal));
         }
 
         String idAsli = cariIdAsliInstruktur();

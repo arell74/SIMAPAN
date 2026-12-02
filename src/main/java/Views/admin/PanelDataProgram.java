@@ -206,6 +206,7 @@ public class PanelDataProgram extends javax.swing.JPanel {
         panelToolbar.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jTextField1.setPreferredSize(new java.awt.Dimension(280, 30));
+        jTextField1.addActionListener(evt -> loadTableData(jTextField1.getText()));
         panelToolbar.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(56, 14, 270, -1));
 
         jButton1.setBackground(new java.awt.Color(80, 80, 80));
@@ -213,6 +214,7 @@ public class PanelDataProgram extends javax.swing.JPanel {
         jButton1.setForeground(new java.awt.Color(255, 255, 255));
         jButton1.setText("Cari");
         jButton1.setPreferredSize(new java.awt.Dimension(70, 30));
+        jButton1.addActionListener(evt -> loadTableData(jTextField1.getText()));
         panelToolbar.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(334, 14, -1, -1));
 
         jButton2.setBackground(new java.awt.Color(240, 240, 240));
@@ -223,6 +225,10 @@ public class PanelDataProgram extends javax.swing.JPanel {
         jButton2.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         jButton2.setFocusPainted(false);
         jButton2.setPreferredSize(new java.awt.Dimension(70, 30));
+        jButton2.addActionListener(evt -> {
+            jTextField1.setText("");
+            loadTableData("");
+        });
         panelToolbar.add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(412, 14, -1, -1));
 
         btnTambah.setBackground(new java.awt.Color(122, 0, 0));
@@ -274,6 +280,11 @@ public class PanelDataProgram extends javax.swing.JPanel {
 
             public Class getColumnClass(int columnIndex) {
                 return types [columnIndex];
+            }
+
+            @Override
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return columnIndex == 6;
             }
         });
         tabelProgram.setRowHeight(36);

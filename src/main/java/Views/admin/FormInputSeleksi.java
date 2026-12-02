@@ -155,6 +155,7 @@ public class FormInputSeleksi extends javax.swing.JDialog {
         btnTutup.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnTutup.setFocusPainted(false);
         btnTutup.setPreferredSize(new java.awt.Dimension(30, 30));
+        btnTutup.addActionListener(evt -> this.dispose());
         panelHeader.add(btnTutup, new org.netbeans.lib.awtextra.AbsoluteConstraints(474, 18, -1, -1));
 
         jLabel11.setIcon(new javax.swing.ImageIcon("/home/arelssi/Downloads/videocall (1).png")); // NOI18N

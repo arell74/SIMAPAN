@@ -21,10 +21,10 @@ public class PanelDashboardAdmin extends javax.swing.JPanel {
         int gugur = 0;
 
         for (Peserta p : DataStore.daftarPeserta) {
-            if (p.getStatusSeleksi().equalsIgnoreCase("Lulus")) {
+            String status = p.getStatusSeleksi();
+            if ("Lulus".equalsIgnoreCase(status)) {
                 lulus++;
-            } else if (p.getStatusSeleksi().equalsIgnoreCase("Gugur Permanen") || 
-                       p.getStatusSeleksi().equalsIgnoreCase("Gugur")) {
+            } else if ("Gugur Permanen".equalsIgnoreCase(status) || "Gugur".equalsIgnoreCase(status)) {
                 gugur++;
             }
         }

@@ -21,7 +21,9 @@ public abstract class Pengguna {
     public void setUsername(String username) { this.username = username; }
     public void setPassword(String password) { this.password = password; }
     public void setRole(String role) { this.role = role; }
-    public boolean validasiLogin(String u, String p) { return this.username.equals(u) && this.password.equals(p); }
+    public boolean validasiLogin(String u, String p) {
+        return java.util.Objects.equals(this.username, u) && java.util.Objects.equals(this.password, p);
+    }
 
     // Abstract Method 
     public abstract String getMenuOtoritas();

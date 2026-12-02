@@ -256,6 +256,12 @@ public class PanelLihatMateri extends javax.swing.JPanel {
                 "Materi: " + materiTerpilih.getJudul(), JOptionPane.PLAIN_MESSAGE);
 
         } else {
+            if (materiTerpilih.getNamaFileTersimpan() == null || materiTerpilih.getNamaFileTersimpan().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                    "Nama berkas materi tidak tersedia.", "Peringatan",
+                    JOptionPane.WARNING_MESSAGE);
+                return;
+            }
             try {
                 File folderAsal = new File(System.getProperty("user.dir")
                         + File.separator + "Brankas_Materi"
@@ -299,6 +305,13 @@ public class PanelLihatMateri extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this,
                 "Materi ini berupa teks bacaan langsung, bukan berkas yang bisa diunduh.\nSilakan gunakan tombol 'Buka Materi Terpilih'.",
                 "Info", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        if (materiTerpilih.getNamaFileTersimpan() == null || materiTerpilih.getNamaFileTersimpan().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                "Nama berkas materi tidak tersedia.", "Peringatan",
+                JOptionPane.WARNING_MESSAGE);
             return;
         }
 

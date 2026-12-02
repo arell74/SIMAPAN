@@ -133,9 +133,6 @@ public class PanelInputNilai extends javax.swing.JPanel {
         for (HasilKuis hk : DataStore.daftarHasilKuis) {
             if (idPeserta.equals(hk.getIdPeserta())) {
                 boolean cocokMateri = "Semua Evaluasi / Kuis".equals(filterMateri)
-                        || "MNH 1".equals(filterMateri)
-                        || "MNH 2".equals(filterMateri)
-                        || "IRODORI".equals(filterMateri)
                         || (hk.getJudulKuis() != null && hk.getJudulKuis().equalsIgnoreCase(filterMateri));
 
                 if (cocokMateri) {
@@ -295,7 +292,7 @@ public class PanelInputNilai extends javax.swing.JPanel {
                 {null, null, null, null, null, null}
             },
             new String [] {
-                "No.", "ID", "Nama Instruktur", "Level", "Nilai", "Status"
+                "No.", "ID", "Nama Peserta", "Level", "Nilai", "Status"
             }
         ) {
             Class[] types = new Class [] {

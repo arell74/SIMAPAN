@@ -61,28 +61,29 @@ public class AdminFrame extends javax.swing.JFrame {
             tampilkanSapaanAdmin();
     }
     
-    private void tampilkanSapaanAdmin() {
-        Model.Pengguna adminAktif = null;
+    private Model.Pengguna cariAdminAktif() {
+        if (DataStore.penggunaLogin != null
+                && ("Admin LPK".equalsIgnoreCase(DataStore.penggunaLogin.getRole())
+                || "ADMIN".equalsIgnoreCase(DataStore.penggunaLogin.getRole()))) {
+            return DataStore.penggunaLogin;
+        }
         for (Model.Pengguna p : DataStore.daftarPengguna) {
-            if (p.getRole().equalsIgnoreCase("Admin LPK") || p.getRole().equalsIgnoreCase("ADMIN")) {
-                adminAktif = p;
-                break;
+            if (p.getRole() != null && (p.getRole().equalsIgnoreCase("Admin LPK") || p.getRole().equalsIgnoreCase("ADMIN"))) {
+                return p;
             }
         }
+        return null;
+    }
 
+    private void tampilkanSapaanAdmin() {
+        Model.Pengguna adminAktif = cariAdminAktif();
         if (adminAktif != null) {
             lblHalamanSub.setText("Selamat datang, " + adminAktif.getNamaLengkap());
         }
     }
     
     private void tampilkanDialogProfil() {
-        Model.Pengguna adminAktif = null;
-        for (Model.Pengguna p : DataStore.daftarPengguna) {
-            if (p.getRole().equalsIgnoreCase("Admin LPK") || p.getRole().equalsIgnoreCase("ADMIN")) {
-                adminAktif = p;
-                break;
-            }
-        }
+        Model.Pengguna adminAktif = cariAdminAktif();
 
         if (adminAktif == null) {
             javax.swing.JOptionPane.showMessageDialog(this, "Data Admin tidak ditemukan di sistem!", "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
@@ -166,15 +167,26 @@ public class AdminFrame extends javax.swing.JFrame {
                     return;
                 }
 
-                // Update data objek di memori
+                String usernameLama = adminFinal.getUsername();
+                String namaLama = adminFinal.getNamaLengkap();
+                String passLama = adminFinal.getPassword();
+
                 adminFinal.setNamaLengkap(namaBaru);
-                adminFinal.setUsername(userBaru); 
+                adminFinal.setUsername(userBaru);
                 adminFinal.setPassword(passBaru);
 
-                javax.swing.JOptionPane.showMessageDialog(dialog, "Profil berhasil diperbarui!", "Sukses", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-                dialog.dispose();
+                if (Database.PenggunaDAO.ubahPengguna(usernameLama, adminFinal)) {
+                    DataStore.muatUlang();
+                    javax.swing.JOptionPane.showMessageDialog(dialog, "Profil berhasil diperbarui!", "Sukses", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                    dialog.dispose();
 
-                btnProfile.setText(namaBaru.substring(0, 1).toUpperCase());
+                    btnProfile.setText(namaBaru.substring(0, 1).toUpperCase());
+                    tampilkanSapaanAdmin();
+                } else {
+                    adminFinal.setUsername(usernameLama);
+                    adminFinal.setNamaLengkap(namaLama);
+                    adminFinal.setPassword(passLama);
+                }
             }
         });
 
@@ -686,6 +698,7 @@ public class AdminFrame extends javax.swing.JFrame {
     private void btnDashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDashboardActionPerformed
         lblHalamanJudul.setText("Dashboard");
         lblHalamanSub.setText("Selamat datang, Admin LPK");
+        tampilkanSapaanAdmin();
 
         showPanel(new PanelDashboardAdmin());
         setActiveButton(btnDashboard);
@@ -734,7 +747,7 @@ public class AdminFrame extends javax.swing.JFrame {
             javax.swing.JOptionPane.QUESTION_MESSAGE);
 
         if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
-
+            DataStore.penggunaLogin = null;
             FormLogin formLogin = new FormLogin();
             formLogin.setVisible(true);
             this.dispose();

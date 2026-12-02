@@ -18,10 +18,12 @@ public class TabelUtil {
         for (int column = 0; column < tabel.getColumnCount(); column++) {
             int lebarOptimal = 50;
 
-            TableCellRenderer headerRenderer = tabel.getTableHeader().getDefaultRenderer();
-            Object headerValue = tabel.getColumnModel().getColumn(column).getHeaderValue();
-            Component headerComp = headerRenderer.getTableCellRendererComponent(tabel, headerValue, false, false, 0, column);
-            lebarOptimal = Math.max(lebarOptimal, headerComp.getPreferredSize().width);
+            if (tabel.getTableHeader() != null) {
+                TableCellRenderer headerRenderer = tabel.getTableHeader().getDefaultRenderer();
+                Object headerValue = tabel.getColumnModel().getColumn(column).getHeaderValue();
+                Component headerComp = headerRenderer.getTableCellRendererComponent(tabel, headerValue, false, false, 0, column);
+                lebarOptimal = Math.max(lebarOptimal, headerComp.getPreferredSize().width);
+            }
 
             for (int row = 0; row < tabel.getRowCount(); row++) {
                 TableCellRenderer cellRenderer = tabel.getCellRenderer(row, column);

@@ -38,7 +38,7 @@ public class InstrukturFrame extends javax.swing.JFrame {
         private Color foregroundDefault = new Color(255,210,210);
 
         private void setActiveButton(JButton activeBtn) {
-        JButton[] sidebarButtons = {btnDashboard, btnPeserta, btnInstruktur, btnManajemenSeleksi, btnInputMateri};
+        JButton[] sidebarButtons = {btnDashboard, btnPeserta, btnInstruktur, btnManajemenSeleksi, btnInputMateri, btnLihatLaporan1, btnInputSoal};
 
         for (JButton btn : sidebarButtons) {
             btn.setBackground(colorDefault);
@@ -624,7 +624,8 @@ public class InstrukturFrame extends javax.swing.JFrame {
 
     private void btnDashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDashboardActionPerformed
         lblHalamanJudul.setText("Dashboard");
-        lblHalamanSub.setText("Selamat datang, Admin LPK");
+        String nama = (DataStore.penggunaLogin != null) ? DataStore.penggunaLogin.getNamaLengkap() : "Instruktur";
+        lblHalamanSub.setText("Selamat datang, " + nama);
 
         showPanel(new Views.instruktur.PanelDashboardInstruktur(idInstruktur));
         setActiveButton(btnDashboard);
@@ -672,7 +673,7 @@ public class InstrukturFrame extends javax.swing.JFrame {
             javax.swing.JOptionPane.QUESTION_MESSAGE);
 
         if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
-
+            DataStore.penggunaLogin = null;
             FormLogin formLogin = new FormLogin();
             formLogin.setVisible(true);
 
@@ -710,7 +711,7 @@ public class InstrukturFrame extends javax.swing.JFrame {
         lblHalamanSub.setText("Lihat Laporan Peserta");
 
         showPanel(new PanelLaporanInstruktur(idInstruktur));
-        setActiveButton(btnInputMateri);
+        setActiveButton(btnLihatLaporan1);
     }//GEN-LAST:event_btnLihatLaporan1ActionPerformed
 
     private void btnInputSoalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInputSoalActionPerformed
@@ -718,7 +719,7 @@ public class InstrukturFrame extends javax.swing.JFrame {
         lblHalamanSub.setText("Upload dan kelola Kuis untuk peserta");
  
         showPanel(new Views.instruktur.PanelInputKuis(idInstruktur));
-        setActiveButton(btnInputMateri);
+        setActiveButton(btnInputSoal);
     }//GEN-LAST:event_btnInputSoalActionPerformed
 
     /**

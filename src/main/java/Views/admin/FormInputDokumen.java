@@ -32,8 +32,6 @@ public class FormInputDokumen extends javax.swing.JFrame {
         cbJenisDokumen.addItem("Medical Check-Up");
         cbJenisDokumen.addItem("Visa");
         cbJenisDokumen.addItem("KTP");
-        cbJenisDokumen.addItem("Ijazah");
-        cbJenisDokumen.addItem("Surat Izin Keluarga");
 
         cbJenisDokumen.addActionListener(new java.awt.event.ActionListener() {
             @Override
@@ -324,11 +322,6 @@ public class FormInputDokumen extends javax.swing.JFrame {
             switch (jenisDokumen) {
                 case "Paspor":
                     dokumenAktif.setPaspor(nomorDokumen, namaFileBaru);
-
-                    if (!"Siap Berangkat".equals(dokumenAktif.getPeserta().getStatusKeberangkatan())) {
-                        dokumenAktif.getPeserta().setStatusKeberangkatan("Siap Berangkat");
-                        statusPesertaBerubah = true;
-                    }
                     break;
 
                 case "Medical Check-Up":
@@ -345,8 +338,21 @@ public class FormInputDokumen extends javax.swing.JFrame {
                     break;
 
                 default:
-                    System.out.println("Info: Berkas " + jenisDokumen + " tersimpan di folder Brankas_Dokumen.");
-                    break;
+                    javax.swing.JOptionPane.showMessageDialog(this, "Jenis dokumen tidak dikenali.", "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+                    return;
+            }
+
+            boolean semuaLengkap =
+                    dokumenAktif.getNoPaspor() != null && !dokumenAktif.getNoPaspor().trim().isEmpty() && !dokumenAktif.getNoPaspor().trim().equals("-") &&
+                    dokumenAktif.getNikKtp() != null && !dokumenAktif.getNikKtp().trim().isEmpty() && !dokumenAktif.getNikKtp().trim().equals("-") &&
+                    dokumenAktif.getHasilMcu() != null && !dokumenAktif.getHasilMcu().trim().isEmpty() && !dokumenAktif.getHasilMcu().trim().equals("-") &&
+                    dokumenAktif.getNoVisa() != null && !dokumenAktif.getNoVisa().trim().isEmpty() && !dokumenAktif.getNoVisa().trim().equals("-");
+            if (dokumenAktif.getPeserta() != null) {
+                String statusTarget = semuaLengkap ? "Siap Berangkat" : "Menunggu Dokumen";
+                if (!statusTarget.equals(dokumenAktif.getPeserta().getStatusKeberangkatan())) {
+                    dokumenAktif.getPeserta().setStatusKeberangkatan(statusTarget);
+                    statusPesertaBerubah = true;
+                }
             }
 
             // 5. Simpan Perubahan ke MySQL via DAO

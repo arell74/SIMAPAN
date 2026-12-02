@@ -18,7 +18,7 @@ public class Instruktur extends Pengguna {
     public Instruktur(String username, String password, String namaLengkap, 
                       String idInstruktur, String noTelp, String spesialisasi, 
                       String levelJlpt, String kelasDiampu) {
-        super(username, idInstruktur, namaLengkap, "INSTRUKTUR");
+        super(username, password, namaLengkap, "INSTRUKTUR");
         this.idInstruktur = idInstruktur;
         this.noTelp = noTelp;
         this.spesialisasi = spesialisasi;

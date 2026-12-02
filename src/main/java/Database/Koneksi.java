@@ -21,7 +21,6 @@ public class Koneksi {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 
-    /** Dipanggil dari Main sebelum membuka login, untuk memastikan MySQL sudah jalan. */
     public static boolean tes() {
         try (Connection c = getConnection()) {
             return c.isValid(2);

@@ -121,6 +121,7 @@ public class PanelLaporanInstruktur extends javax.swing.JPanel {
         int siswaPerluPerhatian = 0;
         int totalPertemuanHadir = 0;
         int totalPertemuanWajib = 0;
+        int akumulasiRata = 0;
         int no = 1;
 
         for (Peserta p : DataStore.daftarPeserta) {
@@ -184,8 +185,9 @@ public class PanelLaporanInstruktur extends javax.swing.JPanel {
                 if (rataRataIndividu < 70) {
                     siswaPerluPerhatian++;
                 }
+                akumulasiRata += rataRataIndividu;
 
-                String status = (rataRataIndividu >= 70) ? "Aman" : "Beresiko";
+                String status = (rataRataIndividu >= 70) ? "Aman" : "Perlu Perhatian";
 
                 model.addRow(new Object[]{
                     no++,
@@ -211,10 +213,12 @@ public class PanelLaporanInstruktur extends javax.swing.JPanel {
                     ? (totalPertemuanHadir * 100) / totalPertemuanWajib
                     : 0;
             lblKehadiran.setText(persenHadir + " %");
+            lblRataNilai.setText(String.valueOf(Math.round((float) akumulasiRata / totalSiswa)));
         } else {
             lblTotalPeserta.setText("0");
             lblPerluPerhatian.setText("0");
             lblKehadiran.setText("0 %");
+            lblRataNilai.setText("0");
         }
 
         TabelUtil.autoResizeKolom(tabelLaporan);
@@ -344,7 +348,12 @@ public class PanelLaporanInstruktur extends javax.swing.JPanel {
             new String [] {
                 "No", "ID", "Nama Peserta", "Bab 4", "Percakapan", "Bab 5", "Rata-rata", "Hadir", "Izin", "Alpha", "Status"
             }
-        ));
+        ) {
+            @Override
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return false;
+            }
+        });
         jScrollPane1.setViewportView(tabelLaporan);
         if (tabelLaporan.getColumnModel().getColumnCount() > 0) {
             tabelLaporan.getColumnModel().getColumn(0).setMaxWidth(50);

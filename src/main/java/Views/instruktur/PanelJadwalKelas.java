@@ -214,6 +214,11 @@ public class PanelJadwalKelas extends javax.swing.JPanel {
             public Class getColumnClass(int columnIndex) {
                 return types [columnIndex];
             }
+
+            @Override
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return false;
+            }
         });
         tabelJadwal.setRowHeight(36);
         tabelJadwal.setSelectionBackground(new java.awt.Color(255, 230, 230));

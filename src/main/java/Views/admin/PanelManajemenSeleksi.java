@@ -25,7 +25,7 @@ public class PanelManajemenSeleksi extends javax.swing.JPanel {
         setPreferredSize(new java.awt.Dimension(980, 616));
         setBackground(new java.awt.Color(245, 245, 245));
 
-        cbFilterStatus.setModel(new DefaultComboBoxModel<>(new String[]{"Semua", "Menunggu", "Lulus", "Gugur"}));
+        cbFilterStatus.setModel(new DefaultComboBoxModel<>(new String[]{"Semua", "Menunggu", "Lulus", "Mengulang", "Gugur Permanen"}));
         cbFilterStatus.addActionListener(this::cbFilterActionPerformed);
 
         setupTable();
@@ -69,12 +69,19 @@ public class PanelManajemenSeleksi extends javax.swing.JPanel {
 
             @Override
             public void onEdit(int baris) {
+                String idSeleksi = tabelSeleksi.getValueAt(baris, 1).toString().trim();
                 String idPeserta = tabelSeleksi.getValueAt(baris, 2).toString().trim();
-                Model.Peserta pesertaTerpilih = DataStore.cariPeserta(idPeserta);
-
-                if (pesertaTerpilih != null) {
-                    bukaFormInputSeleksi(pesertaTerpilih);
+                if ("—".equals(idSeleksi) || idSeleksi.isEmpty()) {
+                    Model.Peserta pesertaTerpilih = DataStore.cariPeserta(idPeserta);
+                    if (pesertaTerpilih != null) {
+                        bukaFormInputSeleksi(pesertaTerpilih);
+                    }
+                    return;
                 }
+                java.awt.Window parentWindow = SwingUtilities.getWindowAncestor(PanelManajemenSeleksi.this);
+                java.awt.Frame parentFrame = (parentWindow instanceof java.awt.Frame) ? (java.awt.Frame) parentWindow : null;
+                FormEditSeleksi form = new FormEditSeleksi(parentFrame, true, idSeleksi, PanelManajemenSeleksi.this);
+                form.setVisible(true);
             }
 
             @Override
@@ -181,6 +188,7 @@ public class PanelManajemenSeleksi extends javax.swing.JPanel {
     // --- LOGIKA HAPUS DATA SELEKSI DARI MYSQL ---
     private void hapusData(int baris) {
         String idSeleksi = tabelSeleksi.getValueAt(baris, 1).toString().trim();
+        String idPeserta = tabelSeleksi.getValueAt(baris, 2).toString().trim();
         String namaPeserta = tabelSeleksi.getValueAt(baris, 3).toString().trim();
 
         if ("—".equals(idSeleksi) || idSeleksi.isEmpty()) {
@@ -197,6 +205,22 @@ public class PanelManajemenSeleksi extends javax.swing.JPanel {
         if (confirm == JOptionPane.YES_OPTION) {
             if (Database.SeleksiDAO.hapus(idSeleksi)) {
                 DataStore.muatUlang();
+                Model.Peserta peserta = DataStore.cariPeserta(idPeserta);
+                if (peserta != null) {
+                    Model.Seleksi seleksiTerbaru = null;
+                    for (Model.Seleksi s : DataStore.daftarSeleksi) {
+                        if (s.getPeserta() != null && idPeserta.equals(s.getPeserta().getIdPeserta())) {
+                            seleksiTerbaru = s;
+                        }
+                    }
+                    String statusBaru = (seleksiTerbaru != null) ? seleksiTerbaru.getStatusHasil() : "Belum Mulai";
+                    peserta.setStatusSeleksi(statusBaru);
+                    if (!"Lulus".equalsIgnoreCase(statusBaru)) {
+                        peserta.setStatusKeberangkatan("Belum Berangkat");
+                    }
+                    Database.PesertaDAO.ubah(peserta);
+                    DataStore.muatUlang();
+                }
                 JOptionPane.showMessageDialog(this, "Data seleksi berhasil dihapus!");
 
                 loadTableData(txtCari.getText());
@@ -390,7 +414,17 @@ public class PanelManajemenSeleksi extends javax.swing.JPanel {
             new String [] {
                 "No", "ID Seleksi", "ID Peserta", "Nama Peserta", "Jenis Seleksi", "Tgl Seleksi", "Nilai", "Percobaan", "Status", "Aksi"
             }
-        ));
+        ) {
+            @Override
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return columnIndex == 9;
+            }
+        });
+        tabelSeleksi.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tabelSeleksiMouseClicked(evt);
+            }
+        });
         jScrollPane1.setViewportView(tabelSeleksi);
         if (tabelSeleksi.getColumnModel().getColumnCount() > 0) {
             tabelSeleksi.getColumnModel().getColumn(0).setMaxWidth(30);
@@ -430,8 +464,28 @@ public class PanelManajemenSeleksi extends javax.swing.JPanel {
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         txtCari.setText("");
+        cbFilterStatus.setSelectedIndex(0);
         loadTableData("");
     }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void tabelSeleksiMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tabelSeleksiMouseClicked
+        if (evt.getClickCount() != 2) {
+            return;
+        }
+        int baris = tabelSeleksi.getSelectedRow();
+        int kolom = tabelSeleksi.getSelectedColumn();
+
+        if (baris == -1 || kolom == 9) {
+            return;
+        }
+
+        String idPeserta = tabelSeleksi.getValueAt(baris, 2).toString().trim();
+        Model.Peserta pesertaTerpilih = DataStore.cariPeserta(idPeserta);
+
+        if (pesertaTerpilih != null) {
+            bukaFormInputSeleksi(pesertaTerpilih);
+        }
+    }//GEN-LAST:event_tabelSeleksiMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

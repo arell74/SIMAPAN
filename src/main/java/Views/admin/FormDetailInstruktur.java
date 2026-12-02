@@ -229,23 +229,24 @@ public class FormDetailInstruktur extends javax.swing.JFrame {
             }
 
             try {
-                String idJadwal = "JDW" + System.currentTimeMillis();
+                String idJadwal = Database.JadwalDAO.idBerikutnya();
                 Jadwal jBaru = new Jadwal(
                         idJadwal,
                         this.idInstrukturAktif,
                         cbHari.getSelectedItem().toString(),
-                        txtJam.getText(),
+                        txtJam.getText().trim(),
                         materi,
                         cbKelas.getSelectedItem().toString(),
                         durasi,
                         "Belum Dimulai"
                 );
 
-                DataStore.daftarJadwal.add(jBaru);
-                loadDataIdentitas(this.idInstrukturAktif);
-
-                JOptionPane.showMessageDialog(dialog, "Jadwal berhasil ditambahkan!");
-                dialog.dispose();
+                if (Database.JadwalDAO.tambah(jBaru)) {
+                    DataStore.muatUlang();
+                    loadDataIdentitas(this.idInstrukturAktif);
+                    JOptionPane.showMessageDialog(dialog, "Jadwal berhasil ditambahkan ke database!");
+                    dialog.dispose();
+                }
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(
                         dialog,

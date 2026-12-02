@@ -27,27 +27,21 @@ public class ReportUtil {
                 return;
             }
 
-            Connection conn = Koneksi.getConnection();
-            if (conn == null) {
-                JOptionPane.showMessageDialog(parent,
-                        "Koneksi ke database MySQL gagal. Pastikan layanan MySQL sudah aktif.",
-                        "Error Koneksi", JOptionPane.ERROR_MESSAGE);
-                return;
+            try (Connection conn = Koneksi.getConnection()) {
+                JasperReport jasperReport = JasperCompileManager.compileReport(stream);
+                JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameter, conn);
+
+                if (jasperPrint.getPages().isEmpty()) {
+                    JOptionPane.showMessageDialog(parent,
+                            "Tidak ada data yang tersedia untuk dicetak pada laporan ini.",
+                            "Informasi", JOptionPane.INFORMATION_MESSAGE);
+                    return;
+                }
+
+                JasperViewer viewer = new JasperViewer(jasperPrint, false);
+                viewer.setTitle(judulJendela);
+                viewer.setVisible(true);
             }
-
-            JasperReport jasperReport = JasperCompileManager.compileReport(stream);
-            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameter, conn);
-
-            if (jasperPrint.getPages().isEmpty()) {
-                JOptionPane.showMessageDialog(parent,
-                        "Tidak ada data yang tersedia untuk dicetak pada laporan ini.",
-                        "Informasi", JOptionPane.INFORMATION_MESSAGE);
-                return;
-            }
-
-            JasperViewer viewer = new JasperViewer(jasperPrint, false);
-            viewer.setTitle(judulJendela);
-            viewer.setVisible(true);
 
         } catch (Exception e) {
             JOptionPane.showMessageDialog(parent,

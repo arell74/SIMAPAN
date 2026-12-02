@@ -274,6 +274,11 @@ public class PanelDataPeserta extends javax.swing.JPanel {
             public Class getColumnClass(int columnIndex) {
                 return types [columnIndex];
             }
+
+            @Override
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return false;
+            }
         });
         tabelPeserta.setRowHeight(36);
         tabelPeserta.setSelectionBackground(new java.awt.Color(255, 230, 230));

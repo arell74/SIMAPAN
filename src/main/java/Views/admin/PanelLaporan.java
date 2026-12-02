@@ -236,7 +236,7 @@ public class PanelLaporan extends javax.swing.JPanel {
         // Tingkat Kelulusan
         int persentaseLulus = (totalPeserta > 0) ? (lulus * 100 / totalPeserta) : 0;
         lblPersentaseLulus.setText(persentaseLulus + " %");
-        lblKeteranganLulus.setText(lulus + " dari " + totalPeserta + " peserta lulus");
+        jLabel11.setText(lulus + " dari " + totalPeserta + " peserta lulus");
         
         // Siap Berangkat
         lblKeteranganLulus.setText(String.valueOf(siapBerangkat));

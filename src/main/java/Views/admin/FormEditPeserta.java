@@ -389,7 +389,6 @@ public class FormEditPeserta extends javax.swing.JFrame {
             return;
         }
 
-        // 1. isi objek dengan data dari form
         pesertaEdit.setNik(txtNik.getText().trim());
         pesertaEdit.setNamaLengkap(txtNamaLengkap.getText().trim());
         pesertaEdit.setTanggalLahir(txtTanggalLahir.getText().trim());
@@ -400,11 +399,10 @@ public class FormEditPeserta extends javax.swing.JFrame {
         pesertaEdit.setLevelBahasa(cmbLevelBahasa.getSelectedItem().toString());
         pesertaEdit.setStatusPembayaran(cmbStatusBayar.getSelectedItem().toString());
         pesertaEdit.setInstrukturDamping((Instruktur) cmbInstruktur.getSelectedItem());
-        pesertaEdit.setProgram(cmbProgram.getSelectedItem().toString().split(" - ")[0]);   // "PRG001"
+        pesertaEdit.setProgram(cmbProgram.getSelectedItem().toString().split(" - ")[0]);
 
-        // 2. simpan ke database, 3. muat ulang cache
         boolean ok = PesertaDAO.ubah(pesertaEdit);
-        DataStore.muatUlang();   // sekalian membuang perubahan di memori kalau simpan gagal
+        DataStore.muatUlang();   
 
         if (ok) {
             JOptionPane.showMessageDialog(this, "Data berhasil diperbarui!");

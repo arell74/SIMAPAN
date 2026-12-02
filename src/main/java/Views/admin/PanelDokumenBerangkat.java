@@ -39,15 +39,7 @@ public class PanelDokumenBerangkat extends javax.swing.JPanel {
         cbFilter.addItem("Siap Berangkat");
         cbFilter.addItem("Menunggu Dokumen");
         cbFilter.addItem("Belum Berangkat");
-
-        cbFilter.addActionListener(new java.awt.event.ActionListener() {
-            @Override
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                if (cbFilter.getSelectedItem() != null) {
-                    loadTableData("");
-                }
-            }
-        });
+        cbFilter.addItem("Sudah Berangkat");
     }
 
     private void setupTable() {
@@ -407,9 +399,14 @@ public class PanelDokumenBerangkat extends javax.swing.JPanel {
                 {null, null, null, null, null, null, null, null, null}
             },
             new String [] {
-                "No", "ID Dokumen", "ID Peserta", "Nama Peserta", "Program", "No. Paspor", "Tgl Berangkat", "Status Keberangkatan", "Aksi"
+                "No", "ID Dokumen", "ID Peserta", "Nama Peserta", "Program", "Kelengkapan", "Tgl Berangkat", "Status Keberangkatan", "Aksi"
             }
-        ));
+        ) {
+            @Override
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return columnIndex == 8;
+            }
+        });
         jScrollPane1.setViewportView(tabelDokumen);
         if (tabelDokumen.getColumnModel().getColumnCount() > 0) {
             tabelDokumen.getColumnModel().getColumn(0).setMaxWidth(50);

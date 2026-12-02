@@ -258,7 +258,12 @@ public class PanelDashboardInstruktur extends javax.swing.JPanel {
             new String [] {
                 "No", "ID", "Nama", "Level", "Kehadiran"
             }
-        ));
+        ) {
+            @Override
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return columnIndex == 4;
+            }
+        });
         jScrollPane1.setViewportView(tabelPresensi);
         if (tabelPresensi.getColumnModel().getColumnCount() > 0) {
             tabelPresensi.getColumnModel().getColumn(0).setMaxWidth(40);
@@ -509,8 +514,11 @@ public class PanelDashboardInstruktur extends javax.swing.JPanel {
         int tersimpan = 0;
 
         for (int i = 0; i < jumlahBaris; i++) {
-            String idPesertaTabel = model.getValueAt(i, 1).toString();
-            String statusKehadiran = model.getValueAt(i, 4).toString();
+            Object idObj = model.getValueAt(i, 1);
+            Object hadirObj = model.getValueAt(i, 4);
+            if (idObj == null || hadirObj == null) continue;
+            String idPesertaTabel = idObj.toString();
+            String statusKehadiran = hadirObj.toString();
 
             Peserta p = DataStore.cariPeserta(idPesertaTabel);
             if (p != null) {

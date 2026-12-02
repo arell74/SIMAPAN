@@ -91,7 +91,6 @@ public class PanelDataPeserta extends javax.swing.JPanel {
             boolean match = keyword.isEmpty() || 
                             p.getNamaLengkap().toLowerCase().contains(keyword.toLowerCase()) || 
                             p.getIdPeserta().toLowerCase().contains(keyword.toLowerCase());
-            String namaIns = (p.getInstrukturDamping() != null) ? p.getInstrukturDamping().getNamaLengkap() : "-";
             if (match) {
                 model.addRow(new Object[]{
                     no++,
@@ -100,7 +99,6 @@ public class PanelDataPeserta extends javax.swing.JPanel {
                     p.getNik(),
                     p.getProgram(),
                     p.getStatusSeleksi(),
-                    namaIns,
                     ""
                 });
             }
@@ -129,7 +127,6 @@ public class PanelDataPeserta extends javax.swing.JPanel {
                 JOptionPane.showMessageDialog(this, "Data berhasil dihapus!");
                 loadTableData(txtCari.getText());
             }
-            // kalau gagal, popup error sudah ditampilkan oleh DAO
         }
     }
 
@@ -347,9 +344,9 @@ public class PanelDataPeserta extends javax.swing.JPanel {
                     }
                 }
 
-                java.io.FileOutputStream out = new java.io.FileOutputStream(filePath);
-                workbook.write(out);
-                out.close();
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(filePath)) {
+                    workbook.write(out);
+                }
                 
                 javax.swing.JOptionPane.showMessageDialog(this, "Data berhasil diekspor ke Excel!", "Sukses", javax.swing.JOptionPane.INFORMATION_MESSAGE);
                 
